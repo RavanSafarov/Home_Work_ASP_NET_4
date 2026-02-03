@@ -1,0 +1,98 @@
+﻿using Home_Work_3_ASPNET.Common;
+using Home_Work_3_ASPNET.DTO;
+using Home_Work_3_ASPNET.Services.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Home_Work_3_ASPNET.Controllers;
+[ApiController]
+[Route("api/[controller]")]
+public class CustomerController : ControllerBase
+{
+    private readonly ICustomerService _customerService;
+
+    public CustomerController(ICustomerService customerService)
+    {
+        _customerService = customerService;
+    }
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<IEnumerable<CustomerReadDto>>>> GetAll()
+    {
+        var customer = await _customerService.GetAllAsync();
+        return Ok(ApiResponse<IEnumerable<CustomerReadDto>>.SuccessResponse(customer, "Customers retrieved successfully"));
+    }
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ApiResponse<CustomerReadDto>>> Create([FromBody] CustomerCreateUpdateDto customerCreateUpdate)
+    {
+        if (!ModelState.IsValid)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(
+                    ApiResponse<CustomerReadDto>
+                        .ErrorResponse("Invalid request data")
+                );
+        }
+        var createdCustomer = await _customerService.CreateAsync(customerCreateUpdate);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = createdCustomer.Id },
+            ApiResponse<CustomerReadDto>
+                .SuccessResponse(createdCustomer, "Customer created successfully")
+        );
+    }
+    [HttpGet("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<CustomerReadDto>>> GetById(int id)
+    {
+        var customer = await _customerService.GetByIdAsync(id);
+        if(customer is null)
+        {
+            return NotFound(ApiResponse<CustomerReadDto>.ErrorResponse($"Customer with this ID {id} was not founded!!!"));
+        }
+        return Ok(ApiResponse<CustomerReadDto>.SuccessResponse(customer, "Customer was found successfully"));
+    }
+    [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<CustomerReadDto>>> Delete(int id)
+    {
+        var isDeleted = await _customerService.DeleteAsync(id);
+        if(!isDeleted)
+        {
+            return NotFound(ApiResponse<CustomerReadDto>.ErrorResponse($"Customer with this ID {id} was not found!!!"));
+        }
+        return Ok(ApiResponse<CustomerReadDto>.SuccessResponse(null, "Customer was deleted successfully"));
+    }
+    [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<CustomerReadDto>>> Update(
+     int id,
+     [FromBody] CustomerCreateUpdateDto customerCreateUpdate)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(
+                ApiResponse<CustomerReadDto>.ErrorResponse("Invalid request data")
+            );
+        }
+
+        var updatedCustomer = await _customerService.UpdateAsync(id, customerCreateUpdate);
+
+        if (updatedCustomer is null)
+        {
+            return NotFound(
+                ApiResponse<CustomerReadDto>.ErrorResponse($"Customer with ID {id} not found")
+            );
+        }
+
+        return Ok(
+            ApiResponse<CustomerCreateUpdateDto>.SuccessResponse(updatedCustomer, "Customer updated successfully")
+        );
+    }
+}

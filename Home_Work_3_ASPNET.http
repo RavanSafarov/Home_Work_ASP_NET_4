@@ -1,0 +1,6 @@
+@Home_Work_3_ASPNET_HostAddress = http://localhost:5168
+
+GET {{Home_Work_3_ASPNET_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
