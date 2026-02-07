@@ -40,22 +40,31 @@ public class InvoiceRowController : ControllerBase
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ApiResponse<InvoiceRowReadDto>>> Create([FromBody] InvoiceRowCreateUpdateDto rowCreate)
+    public async Task<ActionResult<ApiResponse<InvoiceRowReadDto>>> Create(
+    [FromBody] InvoiceRowCreateUpdateDto rowCreate)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ApiResponse<InvoiceRowReadDto>.ErrorResponse("Invalid request data"));
+            return BadRequest(
+                ApiResponse<InvoiceRowReadDto>.ErrorResponse("Invalid request data"));
         }
 
         var createdRow = await _invoiceRowService.CreateAsync(rowCreate);
 
+        if (createdRow is null)
+        {
+            return BadRequest(
+                ApiResponse<InvoiceRowReadDto>
+                    .ErrorResponse("Invoice not found or invoice is not in Created status"));
+        }
+
         return CreatedAtAction(
             nameof(GetById),
             new { id = createdRow.Id },
-            ApiResponse<InvoiceRowReadDto>.SuccessResponse(createdRow, "InvoiceRow created successfully")
+            ApiResponse<InvoiceRowReadDto>
+                .SuccessResponse(createdRow, "InvoiceRow created successfully")
         );
     }
-
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

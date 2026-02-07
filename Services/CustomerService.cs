@@ -4,6 +4,7 @@ using Home_Work_3_ASPNET.DTO;
 using Home_Work_3_ASPNET.Models;
 using Home_Work_3_ASPNET.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using static Home_Work_3_ASPNET.Models.Invoice;
 
 namespace Home_Work_3_ASPNET.Services;
 
@@ -27,13 +28,19 @@ public class CustomerService : ICustomerService
 
     public async Task<bool> DeleteAsync(int id)
     {
-        var customer = await _context.Customers.FindAsync(id);
-        if(customer is null)
+        var customer = await _context.Customers.Include(c => c.Invoices).FirstOrDefaultAsync(c => c.Id == id);
+
+        if (customer is null)
+        {
+            return false;
+        }
+        if (customer.Invoices.Any(i => i.Status != InvoiceStatus.Created))
         {
             return false;
         }
         _context.Customers.Remove(customer);
         await _context.SaveChangesAsync();
+
         return true;
     }
 
@@ -49,7 +56,7 @@ public class CustomerService : ICustomerService
         return _maper.Map<CustomerReadDto>(customer);
     }
 
-    public async Task<CustomerCreateUpdateDto> UpdateAsync(int id, CustomerCreateUpdateDto customerCreateUpdate)
+    public async Task<CustomerReadDto> UpdateAsync(int id, CustomerCreateUpdateDto customerCreateUpdate)
     {
         var updateCustomer = await _context.Customers.Include(c => c.Invoices).FirstOrDefaultAsync(c => c.Id == id);
 
@@ -59,6 +66,21 @@ public class CustomerService : ICustomerService
         }
         _maper.Map(customerCreateUpdate, updateCustomer);
         await _context.SaveChangesAsync();
-        return _maper.Map<CustomerCreateUpdateDto>(updateCustomer);
+        return _maper.Map<CustomerReadDto>(updateCustomer);
     }
+    public async Task<bool> ArchiveAsync(int id)
+    {
+        var customer = await _context.Customers
+            .Include(c => c.Invoices)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (customer is null)
+            return false;
+
+        customer.DeletedAt = DateTimeOffset.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
 }

@@ -24,16 +24,17 @@ public class CustomerController : ControllerBase
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ApiResponse<CustomerReadDto>>> Create([FromBody] CustomerCreateUpdateDto customerCreateUpdate)
+    public async Task<ActionResult<ApiResponse<CustomerReadDto>>> Create(
+    [FromBody] CustomerCreateUpdateDto customerCreateUpdate)
     {
         if (!ModelState.IsValid)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(
-                    ApiResponse<CustomerReadDto>
-                        .ErrorResponse("Invalid request data")
-                );
+            return BadRequest(
+                ApiResponse<CustomerReadDto>
+                    .ErrorResponse("Invalid request data")
+            );
         }
+
         var createdCustomer = await _customerService.CreateAsync(customerCreateUpdate);
 
         return CreatedAtAction(
@@ -92,7 +93,7 @@ public class CustomerController : ControllerBase
         }
 
         return Ok(
-            ApiResponse<CustomerCreateUpdateDto>.SuccessResponse(updatedCustomer, "Customer updated successfully")
-        );
+           ApiResponse<CustomerReadDto>.SuccessResponse(updatedCustomer, "Customer updated successfully")
+       );
     }
 }
