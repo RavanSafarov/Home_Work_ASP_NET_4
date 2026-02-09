@@ -19,9 +19,9 @@ public class InvoiceController : ControllerBase
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<IEnumerable<InvoiceReadDto>>>> GetAll()
+    public async Task<ActionResult<ApiResponse<IEnumerable<InvoiceReadDto>>>> GetAll([FromQuery] bool includeArchived = false)
     {
-        var invoices = await _invoiceService.GetAllAsync();
+        var invoices = await _invoiceService.GetAllAsync(includeArchived);
         return Ok(ApiResponse<IEnumerable<InvoiceReadDto>>.SuccessResponse(invoices, "Invoices retrieved successfully"));
     }
 
@@ -113,7 +113,7 @@ public class InvoiceController : ControllerBase
         {
             return NotFound(ApiResponse<InvoiceReadDto>.ErrorResponse($"Invoice with ID {id} not found"));
         }
-        return Ok(ApiResponse<InvoiceReadDto>.SuccessResponse(null, "Invoice canceled successfully"));
+        return Ok(ApiResponse<InvoiceReadDto>.SuccessResponse(null, "Invoice archived successfully"));
     }
 }
 

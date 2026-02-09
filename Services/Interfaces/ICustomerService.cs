@@ -10,4 +10,5 @@ public interface ICustomerService
     Task<IEnumerable<CustomerReadDto>> GetAllAsync();
     Task<CustomerReadDto> GetByIdAsync(int id);
     Task<CustomerReadDto?> UpdateAsync(int id, CustomerCreateUpdateDto customerCreateUpdate);
+    Task<bool> ArchiveAsync(int id);
 }

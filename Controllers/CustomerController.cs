@@ -1,5 +1,6 @@
 ﻿using Home_Work_3_ASPNET.Common;
 using Home_Work_3_ASPNET.DTO;
+using Home_Work_3_ASPNET.Services;
 using Home_Work_3_ASPNET.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -67,6 +68,18 @@ public class CustomerController : ControllerBase
             return NotFound(ApiResponse<CustomerReadDto>.ErrorResponse($"Customer with this ID {id} was not found!!!"));
         }
         return Ok(ApiResponse<CustomerReadDto>.SuccessResponse(null, "Customer was deleted successfully"));
+    }
+    [HttpPatch("{id}/archive")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<CustomerReadDto>>> Archive(int id)
+    {
+        var result = await _customerService.ArchiveAsync(id);
+        if (!result)
+        {
+            return NotFound(ApiResponse<CustomerReadDto>.ErrorResponse($"Customer with ID {id} not found"));
+        }
+        return Ok(ApiResponse<CustomerReadDto>.SuccessResponse(null, "Customer archived successfully"));
     }
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]

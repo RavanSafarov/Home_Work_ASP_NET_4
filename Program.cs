@@ -12,9 +12,8 @@ builder.Services.AddDbContext<InvoiceFlowDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnectionString")
     )
 );
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnectionString");
-builder.Services.AddDbContext<InvoiceFlowDbContext>(options => options.UseSqlServer(connectionString));
-// Add services to the container.
+
+
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

@@ -24,7 +24,7 @@ public class InvoiceService : IInvoiceService
         {
             return false;
         }
-        invoice.Status = InvoiceStatus.Cancelled;
+        invoice.DeletedAt = DateTimeOffset.UtcNow;
         await _context.SaveChangesAsync();
         return true;
     }
@@ -106,13 +106,23 @@ public class InvoiceService : IInvoiceService
         await _context.SaveChangesAsync();
         return true;
     }
-    public async Task<IEnumerable<InvoiceReadDto>> GetAllAsync()
+    public async Task<IEnumerable<InvoiceReadDto>> GetAllAsync(bool includeArchived)
     {
-        var invoices = await _context.Invoices
+        var query = _context.Invoices
             .Include(i => i.Customer)
-            .Include(i => i.InvoiceRows) 
-            .ToListAsync();
+            .Include(i => i.InvoiceRows)
+            .AsQueryable();
 
+        if (!includeArchived)
+        {
+            query = query.Where(i =>
+                i.DeletedAt == null &&
+                i.Customer != null &&
+                i.Customer.DeletedAt == null
+            );
+        }
+
+        var invoices = await query.ToListAsync();
         return _maper.Map<IEnumerable<InvoiceReadDto>>(invoices);
     }
 
@@ -121,7 +131,7 @@ public class InvoiceService : IInvoiceService
         var invoice = await _context.Invoices
             .Include(i => i.Customer)
             .Include(i => i.InvoiceRows) 
-            .FirstOrDefaultAsync(i => i.Id == id);
+            .FirstOrDefaultAsync(i => i.Id == id && i.DeletedAt == null);
 
         return _maper.Map<InvoiceReadDto>(invoice);
     }
@@ -138,7 +148,13 @@ public class InvoiceService : IInvoiceService
         {
             return null;
         }
+        if (invoice.Status != InvoiceStatus.Created)
+        {
+            return null;
+        }
+
         _maper.Map(dto, invoice);
+        invoice.UpdatedAt = DateTimeOffset.UtcNow;
 
         await _context.SaveChangesAsync();
 

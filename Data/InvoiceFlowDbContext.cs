@@ -5,7 +5,7 @@ namespace Home_Work_3_ASPNET.Data;
 
 public class InvoiceFlowDbContext : DbContext
 {
-    public InvoiceFlowDbContext(DbContextOptions options) : base(options)
+    public InvoiceFlowDbContext(DbContextOptions<InvoiceFlowDbContext> options) : base(options)
     {}
 
     public DbSet<Customer> Customers => Set<Customer>();

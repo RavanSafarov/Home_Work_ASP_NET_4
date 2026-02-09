@@ -94,10 +94,12 @@ public class InvoiceRowService : IInvoiceRowService
         await _context.SaveChangesAsync();
 
         var invoice = await _context.Invoices.FirstOrDefaultAsync(i => i.Id == invoiceRow.InvoiceId);
+        if (invoice != null)
+        {
+            invoice.TotalSum = await _context.InvoiceRows.Where(r => r.InvoiceId == invoice.Id).SumAsync(r => r.Sum);
 
-        invoice.TotalSum = await _context.InvoiceRows.Where(r => r.InvoiceId == invoice.Id).SumAsync(r => r.Sum);
-
-        await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
+        }
         return _mapper.Map<InvoiceRowReadDto>(invoiceRow);
     }
 }

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Home_Work_3_ASPNET")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0c57e056d7e7338aecac0c0588262ea0a5bdb320")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e1400d85b3f5f7b439cc1543cc2e05751173955d")]
 [assembly: System.Reflection.AssemblyProductAttribute("Home_Work_3_ASPNET")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Home_Work_3_ASPNET")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -11,5 +11,5 @@ public interface IInvoiceService
     Task<bool> DeleteAsync(int id); 
     Task<bool> ArchiveAsync(int id); 
     Task<InvoiceReadDto?> GetByIdAsync(int id);
-    Task<IEnumerable<InvoiceReadDto>> GetAllAsync();
+    Task<IEnumerable<InvoiceReadDto>> GetAllAsync(bool includeArchived = false);
 }
