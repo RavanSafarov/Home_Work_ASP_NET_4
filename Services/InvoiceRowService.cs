@@ -88,18 +88,26 @@ public class InvoiceRowService : IInvoiceRowService
         {
             return null;
         }
-
+        var invoice = await _context.Invoices.FirstOrDefaultAsync(i => i.Id == invoiceRow.InvoiceId);
+        if (invoice is null) 
+        {
+            return null;
+        }
+        if (invoice.Status != InvoiceStatus.Created)
+        {
+            return null;
+        }
+            
         _mapper.Map(invoiceRowCreateUpdateDto, invoiceRow);
         invoiceRow.Sum = invoiceRowCreateUpdateDto.Quantity * invoiceRowCreateUpdateDto.Rate;
         await _context.SaveChangesAsync();
 
-        var invoice = await _context.Invoices.FirstOrDefaultAsync(i => i.Id == invoiceRow.InvoiceId);
-        if (invoice != null)
-        {
-            invoice.TotalSum = await _context.InvoiceRows.Where(r => r.InvoiceId == invoice.Id).SumAsync(r => r.Sum);
 
-            await _context.SaveChangesAsync();
-        }
+
+        invoice.TotalSum = await _context.InvoiceRows.Where(r => r.InvoiceId == invoice.Id).SumAsync(r => r.Sum);
+
+        await _context.SaveChangesAsync();
+
         return _mapper.Map<InvoiceRowReadDto>(invoiceRow);
     }
 }

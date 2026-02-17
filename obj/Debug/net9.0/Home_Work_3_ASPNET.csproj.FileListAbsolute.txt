@@ -167,3 +167,6 @@ C:\Users\User\source\repos\Home_Work_3_ASPNET\Home_Work_3_ASPNET\bin\Debug\net9.
 C:\Users\User\source\repos\Home_Work_3_ASPNET\Home_Work_3_ASPNET\bin\Debug\net9.0\AutoMapper.Extensions.Microsoft.DependencyInjection.dll
 C:\Users\User\source\repos\Home_Work_3_ASPNET\Home_Work_3_ASPNET\obj\Debug\net9.0\staticwebassets.upToDateCheck.txt
 C:\Users\User\source\repos\Home_Work_3_ASPNET\Home_Work_3_ASPNET\obj\Debug\net9.0\Home_Work_3_ASPNET.sourcelink.json
+C:\Users\User\source\repos\Home_Work_3_ASPNET\Home_Work_3_ASPNET\bin\Debug\net9.0\FluentValidation.dll
+C:\Users\User\source\repos\Home_Work_3_ASPNET\Home_Work_3_ASPNET\bin\Debug\net9.0\FluentValidation.AspNetCore.dll
+C:\Users\User\source\repos\Home_Work_3_ASPNET\Home_Work_3_ASPNET\bin\Debug\net9.0\FluentValidation.DependencyInjectionExtensions.dll

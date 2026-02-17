@@ -1,10 +1,13 @@
 ﻿using AutoMapper;
+using Home_Work_3_ASPNET.Common;
 using Home_Work_3_ASPNET.Data;
 using Home_Work_3_ASPNET.DTO;
+using Home_Work_3_ASPNET.DTO.Customer_DTOs;
 using Home_Work_3_ASPNET.Models;
 using Home_Work_3_ASPNET.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using static Home_Work_3_ASPNET.Models.Invoice;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Home_Work_3_ASPNET.Services;
 
@@ -86,4 +89,42 @@ public class CustomerService : ICustomerService
         return true;
     }
 
+    public async Task<PagedResult<CustomerReadDto>> GetPagedAsync(CustomerQueryParams customerQueryParams)
+    {
+        
+        var query = _context.Customers.Include(c => c.Invoices).AsQueryable();
+        if(customerQueryParams.IncludeArchived != true)
+        {
+            query = query.Where(c => c.DeletedAt == null);
+        }
+        if (!string.IsNullOrWhiteSpace(customerQueryParams.SearchByName))
+        {
+            var searchTerm = customerQueryParams.SearchByName.ToLower();
+            query = query.Where(t => t.Name.ToLower().Contains(searchTerm));
+        }
+        if (!string.IsNullOrWhiteSpace(customerQueryParams.Sort))
+        {
+            var isAsc = customerQueryParams.SortDirection?.ToLower() == "asc";
+            query = customerQueryParams.Sort.ToLower() switch
+            {
+                "name" => isAsc ? query.OrderBy(c => c.Name) : query.OrderByDescending(c => c.Name),
+                "createdAt" => isAsc ? query.OrderBy(c => c.CreatedAt) : query.OrderByDescending(c => c.CreatedAt),
+                "address" => isAsc ? query.OrderBy(c => c.Address) : query.OrderByDescending(c => c.Address),
+                "email" => isAsc ? query.OrderBy(c => c.Email) : query.OrderByDescending(c => c.Email),
+                "phoneNumber" => isAsc ? query.OrderBy(c => c.PhoneNumber) : query.OrderByDescending(c => c.PhoneNumber),
+                "updatedAt" => isAsc ? query.OrderBy(c => c.UpdatedAt) : query.OrderByDescending(c => c.UpdatedAt),
+                "deletedAt" => isAsc ? query.OrderBy(c => c.DeletedAt) : query.OrderByDescending(c => c.DeletedAt),
+                _ => query
+            };
+        }
+        else
+        {
+            query = query.OrderBy(c => c.Id);
+        }
+        var totalCount = await query.CountAsync();
+        var customers = await query.Skip((customerQueryParams.Page - 1) * customerQueryParams.PageSize).Take(customerQueryParams.PageSize).ToListAsync();
+
+        var dtoItems = _maper.Map<IEnumerable<CustomerReadDto>>(customers);
+        return PagedResult<CustomerReadDto>.Create(dtoItems, customerQueryParams.Page, customerQueryParams.PageSize, totalCount);
+    }
 }

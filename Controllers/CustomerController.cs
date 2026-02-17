@@ -1,5 +1,6 @@
 ﻿using Home_Work_3_ASPNET.Common;
 using Home_Work_3_ASPNET.DTO;
+using Home_Work_3_ASPNET.DTO.Customer_DTOs;
 using Home_Work_3_ASPNET.Services;
 using Home_Work_3_ASPNET.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -15,12 +16,19 @@ public class CustomerController : ControllerBase
     {
         _customerService = customerService;
     }
-    [HttpGet]
+    [HttpGet("all")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IEnumerable<CustomerReadDto>>>> GetAll()
     {
         var customer = await _customerService.GetAllAsync();
         return Ok(ApiResponse<IEnumerable<CustomerReadDto>>.SuccessResponse(customer, "Customers retrieved successfully"));
+    }
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<PagedResult<CustomerReadDto>>>> GetPaged([FromQuery]CustomerQueryParams customerQueryParams)
+    {
+        var customer = await _customerService.GetPagedAsync(customerQueryParams);
+        return Ok(ApiResponse<PagedResult<CustomerReadDto>>.SuccessResponse(customer, "Customers retrieved successfully"));
     }
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]

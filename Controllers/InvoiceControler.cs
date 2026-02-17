@@ -1,5 +1,6 @@
 ﻿using Home_Work_3_ASPNET.Common;
 using Home_Work_3_ASPNET.DTO;
+using Home_Work_3_ASPNET.DTO.Invoice_DTOs;
 using Home_Work_3_ASPNET.Models;
 using Home_Work_3_ASPNET.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -17,14 +18,20 @@ public class InvoiceController : ControllerBase
         _invoiceService = invoiceService;
     }
 
-    [HttpGet]
+    [HttpGet("all")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IEnumerable<InvoiceReadDto>>>> GetAll([FromQuery] bool includeArchived = false)
     {
         var invoices = await _invoiceService.GetAllAsync(includeArchived);
         return Ok(ApiResponse<IEnumerable<InvoiceReadDto>>.SuccessResponse(invoices, "Invoices retrieved successfully"));
     }
-
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<PagedResult<InvoiceReadDto>>>> GetPaged([FromQuery] InvoiceQueryParams invoiceQueryParams)
+    {
+        var invoices = await _invoiceService.GetPagedAsync(invoiceQueryParams);
+        return Ok(ApiResponse<PagedResult<InvoiceReadDto>>.SuccessResponse(invoices, "Invoices retrieved successfully"));
+    }
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

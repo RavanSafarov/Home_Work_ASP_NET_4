@@ -1,6 +1,9 @@
 ﻿using AutoMapper;
+using Home_Work_3_ASPNET.Common;
 using Home_Work_3_ASPNET.Data;
 using Home_Work_3_ASPNET.DTO;
+using Home_Work_3_ASPNET.DTO.Customer_DTOs;
+using Home_Work_3_ASPNET.DTO.Invoice_DTOs;
 using Home_Work_3_ASPNET.Models;
 using Home_Work_3_ASPNET.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -136,6 +139,32 @@ public class InvoiceService : IInvoiceService
         return _maper.Map<InvoiceReadDto>(invoice);
     }
 
+    public async Task<PagedResult<InvoiceReadDto>> GetPagedAsync(InvoiceQueryParams invoiceQueryParams)
+    {
+        var query = _context.Invoices.Include(i => i.Customer).Include(i => i.InvoiceRows).AsQueryable();
+        if (!string.IsNullOrWhiteSpace(invoiceQueryParams.Sort))
+        {
+            var isAsc = invoiceQueryParams.SortDirection?.ToLower() == "asc";
+            query = invoiceQueryParams.Sort.ToLower() switch
+            {
+                "createdat" => isAsc ? query.OrderBy(i => i.CreatedAt) : query.OrderByDescending(i => i.CreatedAt),
+                "updatedAt" => isAsc ? query.OrderBy(i => i.UpdatedAt) : query.OrderByDescending(i => i.UpdatedAt),
+                "deletedAt" => isAsc ? query.OrderBy(i => i.DeletedAt) : query.OrderByDescending(i => i.DeletedAt),
+                "startDate" => isAsc ? query.OrderBy(i => i.StartDate) : query.OrderByDescending(i => i.StartDate),
+                "endDate" => isAsc ? query.OrderBy(i => i.EndDate) : query.OrderByDescending(i => i.EndDate),
+                "status" => isAsc ? query.OrderBy(i => i.Status) : query.OrderByDescending(i => i.Status),
+                _ => query
+            };
+        }
+        else
+        {
+            query = query.OrderBy(i => i.CustomerId);
+        }
+        var totalCount = await query.CountAsync();
+        var invoices = await query.Skip((invoiceQueryParams.Page - 1) * invoiceQueryParams.PageSize).Take(invoiceQueryParams.PageSize).ToListAsync();
+        var dtoItems = _maper.Map<IEnumerable<InvoiceReadDto>>(invoices);
+        return PagedResult<InvoiceReadDto>.Create(dtoItems, invoiceQueryParams.Page, invoiceQueryParams.PageSize, totalCount);
+    }
 
     public async Task<InvoiceReadDto?> UpdateAsync(int id, InvoiceCreateUpdateDto dto)
     {
